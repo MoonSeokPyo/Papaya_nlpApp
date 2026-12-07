@@ -115,13 +115,25 @@ print('reviewDf test')
 print(reviewDf)
 ###################################################################
 # sql insert
-from sqlalchemy import create_engine, text, String, DECIMAL, Integer, Text
+from os import environ
+from sqlalchemy import URL, create_engine, text, String, DECIMAL, Integer, Text
 from sqlalchemy.exc import SQLAlchemyError
+
+mysql_db = environ.get("MYSQL_DB", "papayadb")
 
 # MySQL 서버 연결
 try:
     ################################################################### sql server check
-    engine = create_engine("mysql+pymysql://root:1234@mysql:3306/papayadb?charset=utf8mb4")
+    db_url = URL.create(
+        drivername="mysql+pymysql",
+        username=environ.get("MYSQL_USER", "root"),
+        password=environ["MYSQL_PASSWORD"],
+        host=environ.get("MYSQL_HOST", "mysql"),
+        port=int(environ.get("MYSQL_PORT", "3306")),
+        database=mysql_db,
+        query={"charset": "utf8mb4"},
+    )
+    engine = create_engine(db_url)
     print("Connected to the database successfully.")
 except SQLAlchemyError as e:
     print("Failed to connect to the database:", e)
@@ -135,9 +147,9 @@ if engine:
             fk_query = """
             SELECT CONSTRAINT_NAME
             FROM information_schema.REFERENTIAL_CONSTRAINTS
-            WHERE TABLE_NAME = 'gpscoordinates' AND CONSTRAINT_SCHEMA = 'papayadb';
+            WHERE TABLE_NAME = 'gpscoordinates' AND CONSTRAINT_SCHEMA = :schema;
             """
-            result = conn.execute(text(fk_query)).fetchone()
+            result = conn.execute(text(fk_query), {"schema": mysql_db}).fetchone()
 
             if result:
                 # 외래 키가 존재하면 삭제
@@ -155,9 +167,9 @@ if engine:
             fk_query = """
             SELECT CONSTRAINT_NAME
             FROM information_schema.REFERENTIAL_CONSTRAINTS
-            WHERE TABLE_NAME = 'reviews' AND CONSTRAINT_SCHEMA = 'papayadb';
+            WHERE TABLE_NAME = 'reviews' AND CONSTRAINT_SCHEMA = :schema;
             """
-            result = conn.execute(text(fk_query)).fetchone()
+            result = conn.execute(text(fk_query), {"schema": mysql_db}).fetchone()
 
             if result:
                 # 외래 키가 존재하면 삭제
@@ -175,9 +187,9 @@ if engine:
             fk_query = """
             SELECT CONSTRAINT_NAME
             FROM information_schema.REFERENTIAL_CONSTRAINTS
-            WHERE TABLE_NAME = 'scores' AND CONSTRAINT_SCHEMA = 'papayadb';
+            WHERE TABLE_NAME = 'scores' AND CONSTRAINT_SCHEMA = :schema;
             """
-            result = conn.execute(text(fk_query)).fetchone()
+            result = conn.execute(text(fk_query), {"schema": mysql_db}).fetchone()
 
             if result:
                 # 외래 키가 존재하면 삭제

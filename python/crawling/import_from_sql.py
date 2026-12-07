@@ -1,13 +1,15 @@
+from os import environ
 import pymysql
 import pandas as pd
 
 # MySQL 데이터베이스에 연결
 connection = pymysql.connect(
-    host='localhost',      # 호스트 이름
-    user='root',      # 사용자 이름
-    password='root',  # 비밀번호
-    database='restauranttable',  # 데이터베이스 이름
-    charset='utf8'
+    host=environ.get('MYSQL_HOST', 'localhost'),
+    port=int(environ.get('MYSQL_PORT', '3306')),
+    user=environ.get('MYSQL_USER', 'root'),
+    password=environ['MYSQL_PASSWORD'],
+    database=environ.get('MYSQL_DB', 'papayadb'),
+    charset='utf8mb4'
 )
 
 # SQL 쿼리 작성
